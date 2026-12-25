@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Παρθενώνας σε 3D</title>
+<meta name="description" content="Ο Παρθενώνας όπως πρέπει να ήταν γύρω στο 432 π.Χ., σε πραγματικές διαστάσεις. Γύρισέ τον, κόψε τον σε τομή, άνοιξέ τον σε μέρη.">
+<meta property="og:title" content="Παρθενώνας σε 3D">
+<meta property="og:description" content="Ο Παρθενώνας όπως πρέπει να ήταν γύρω στο 432 π.Χ., σε πραγματικές διαστάσεις. Γύρισέ τον, κόψε τον σε τομή, άνοιξέ τον σε μέρη.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://teo3670.github.io/parthenon/">
+<meta property="og:image" content="https://teo3670.github.io/parthenon/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="thumbs/anatoliki.jpg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=GFS+Neohellenic:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--blue:light-dark(#1a4391,#0f2757);--deep:light-dark(#12306d,#0a1b3f);--line:light-dark(#5478ba,#2f4b85);--soft:light-dark(#dbe6fa,#c3d2ef);--card:light-dark(#fff,#13213f);--cardink:light-dark(#14223c,#eef3fd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--blue);color:#fff;font:16px/1.5 Commissioner,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+h1,h2{font-family:"GFS Neohellenic",Commissioner,sans-serif;font-weight:700;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,4.2vw,54px);line-height:1}
+h2{font-size:25px;line-height:1.12;word-spacing:-.14em}
+p{margin:0}
+button,summary,input,a{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+main{height:100%;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) clamp(330px,28vw,392px);grid-template-areas:"stage panel" "strip panel"}
+#stage{grid-area:stage;position:relative;overflow:hidden;background:#8fb0d8}
+#stage img,#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage img{object-fit:cover}
+#stage canvas{touch-action:none;cursor:grab;opacity:0;transition:opacity .5s}
+#stage canvas:active{cursor:grabbing}
+#stage.on canvas{opacity:1}
+#stage canvas:focus-visible{outline-offset:-4px}
+
+#wait{position:absolute;left:0;right:0;bottom:0;padding:14px 18px 18px;background:var(--blue);transition:opacity .4s}
+#stage.on #wait{opacity:0;pointer-events:none}
+#wait progress{display:block;width:100%;height:6px;margin-top:8px;appearance:none;border:0;background:var(--line);border-radius:3px;overflow:hidden}
+#wait progress::-webkit-progress-bar{background:var(--line)}#wait progress::-webkit-progress-value{background:#fff}#wait progress::-moz-progress-bar{background:#fff}
+
+#hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:8px 14px;background:var(--card);color:var(--cardink);border-radius:6px;font-size:15px;line-height:1.35;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
+#stage.on #hint.show{opacity:1}
+#tools{position:absolute;right:12px;bottom:12px;display:grid;gap:2px;opacity:0;pointer-events:none;transition:opacity .4s}
+#stage.on #tools{opacity:1;pointer-events:auto}
+#tools button{width:44px;height:44px;border:0;padding:0;background:var(--card);color:var(--cardink);cursor:pointer;display:grid;place-items:center}
+#tools button:first-child{border-radius:6px 6px 0 0}#tools button:last-child{border-radius:0 0 6px 6px}
+#tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+
+#names{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#names svg{position:absolute;inset:0;width:100%;height:100%}
+#names path{fill:none;stroke:#d0281a;stroke-width:2}
+#names line{stroke:#fff;stroke-width:1.25}#names circle{fill:#fff}
+#names span{position:absolute;left:0;top:0;padding:2px 8px;background:var(--card);color:var(--cardink);border-radius:4px;font-size:14px;font-weight:500;line-height:1.35;white-space:nowrap}
+
+#tip{position:absolute;left:0;top:0;width:min(290px,calc(100% - 28px));padding:14px 16px 12px;background:var(--card);color:var(--cardink);border-radius:8px;box-shadow:0 8px 28px rgb(8 20 48/.28)}
+#tip h3{margin:0 32px 4px 0;font:700 20px/1.15 "GFS Neohellenic",Commissioner,sans-serif;word-spacing:-.12em}
+#tip p{font-size:15px;line-height:1.42}
+#tip button{border:0;background:none;cursor:pointer;min-height:44px}
+#tip .near{padding:0;font-weight:600;text-decoration:underline;text-underline-offset:4px;color:light-dark(#1a4391,#a9c4ff)}
+#tip .shut{position:absolute;right:0;top:0;width:44px;padding:0;display:grid;place-items:center}
+#tip .shut svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+[hidden]{display:none!important}
+
+#strip{grid-area:strip;display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity;background:var(--deep);padding:8px 10px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#strip a{flex:none;width:124px;scroll-snap-align:start;text-decoration:none;font-size:14px;line-height:1.25;color:var(--soft);padding:4px;border-radius:6px}
+#strip img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:3px;background:var(--line);margin-bottom:5px}
+#strip a:hover{color:#fff}
+#strip a[aria-current=true]{background:#fff;color:#12306d;font-weight:600}
+
+#panel{grid-area:panel;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;display:flex;flex-direction:column}
+#panel::before{content:"";flex:none;height:26px;background:repeating-linear-gradient(90deg,var(--soft) 0 7px,transparent 7px 11px,var(--soft) 11px 18px,transparent 18px 22px,var(--soft) 22px 29px,transparent 29px 68px);opacity:.34;border-bottom:3px solid var(--soft)}
+#panel>*{flex:none;padding-inline:24px}
+#panel header{padding-block:20px 16px}
+#panel header p{margin-top:8px;color:var(--soft)}
+#info{padding-block:16px 18px;border-top:1px solid var(--line);min-height:206px}
+#info p{margin-top:8px}
+form{display:grid;gap:12px;padding-block:16px 18px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:baseline}
+.row output{font-variant-numeric:tabular-nums;color:var(--soft)}
+.row input{grid-column:1/-1}
+input[type=range]{appearance:none;width:100%;height:36px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#fff var(--p,0%),var(--line) var(--p,0%))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#fff var(--p,0%),var(--line) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:#fff;border:0}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0}
+.toggles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.toggles button,#save{min-height:44px;border:1px solid var(--soft);border-radius:6px;background:none;cursor:pointer;padding:6px 8px;font-weight:500;font-size:15px}
+.toggles button[aria-pressed=true]{background:#fff;color:#12306d;border-color:#fff}
+#save{display:grid;place-items:center;text-decoration:none;width:100%;font-weight:600;background:#fff;color:#12306d;border-color:#fff}
+#save:disabled{opacity:.75;cursor:default}
+#get{padding-block:0 6px}
+#get p{margin-top:6px;font-size:14px;color:var(--soft)}
+details{padding-block:4px 20px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;list-style:none;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:8px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(-45deg);margin-inline:2px 4px;transition:transform .2s}
+details[open] summary::before{transform:rotate(45deg)}
+details p{font-size:15px;color:var(--soft);margin-bottom:10px}details b{color:#fff;font-weight:600}
+details a{text-underline-offset:3px}
+
+@media(max-width:899px){
+ main{grid-template:minmax(0,57fr) auto minmax(0,43fr)/minmax(0,1fr);grid-template-areas:"stage" "strip" "panel"}
+ #strip{padding:6px 8px}#strip a{width:104px;font-size:13px}
+ #panel::before{height:14px}
+ #panel>*{padding-inline:18px}
+ #panel header{padding-block:14px 12px;order:1}h1{font-size:36px}
+ #info{min-height:0;border-top:0;padding-block:14px;order:0}
+ form{order:0}#get{order:1;border-top:1px solid var(--line);padding-top:16px}details{order:1}
+ #hint{font-size:14px}
+}
+@media(min-width:620px) and (max-width:899px){#panel{display:grid;grid-template:auto auto auto auto/minmax(0,1fr) minmax(0,1fr);align-content:start}#panel::before{grid-area:1/1/2/3}#panel header{grid-area:2/1}#info{grid-area:3/1;min-height:auto;padding-top:0}form{grid-area:2/2/4/3;border-top:0;padding-top:14px}details{grid-area:4/1}#get{grid-area:4/2;border-top:0;padding-top:4px}}
+@media(max-height:520px) and (min-width:560px){
+ main{grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(270px,36vw);grid-template-areas:"stage panel" "strip panel"}
+ #strip{padding:4px 6px}#strip img{display:none}#strip a{width:auto;min-height:44px;display:flex;align-items:center;white-space:nowrap;padding:4px 10px}
+ #panel{display:flex}#panel::before{height:12px}
+}
+@media(max-width:480px){#names span{font-size:13px;padding:1px 6px}}
+@media(pointer:coarse){input[type=range]{height:44px}form{gap:6px}}
+main.wide{grid-template:minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"stage"}main.wide #strip,main.wide #panel{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"}}</script>
+</head>
+<body>
+<main id="app">
+  <section id="stage" aria-label="Τρισδιάστατο μοντέλο του Παρθενώνα">
+    <img id="poster" src="poster.jpg" alt="Ο Παρθενώνας από τα νοτιοανατολικά, με ήλιο στην πρόσοψη και στη μακριά πλευρά">
+    <canvas id="view" tabindex="0" aria-label="Μοντέλο: τα βέλη το γυρίζουν, τα πλήκτρα + και − το φέρνουν πιο κοντά ή πιο μακριά"></canvas>
+    <div id="names" aria-hidden="true"><svg></svg></div>
+    <p id="hint">Σύρε για να γυρίσεις τον ναό. Πάτησε πάνω του για να δεις τι είναι κάθε κομμάτι.</p>
+    <div id="tip" role="status" hidden><button class="shut" id="tip-shut" aria-label="Κλείσιμο"><svg viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14"/></svg></button><h3></h3><p></p><button class="near" id="tip-near">Πιο κοντά</button></div>
+    <div id="tools">
+      <button id="zoom-in" aria-label="Πιο κοντά"><svg viewBox="0 0 20 20"><path d="M10 3v14M3 10h14"/></svg></button>
+      <button id="zoom-out" aria-label="Πιο μακριά"><svg viewBox="0 0 20 20"><path d="M3 10h14"/></svg></button>
+      <button id="wide" aria-label="Μόνο το μοντέλο, σε όλη τη σελίδα" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M3 7V3h4M17 7V3h-4M3 13v4h4M17 13v4h-4"/></svg></button>
+    </div>
+    <div id="wait" role="status"><span id="wait-text">Φορτώνει το μοντέλο</span><progress id="wait-bar" max="1" value="0"></progress></div>
+  </section>
+  <nav id="strip" aria-label="Όψεις του ναού"></nav>
+  <div id="panel">
+    <header><h1>Παρθενώνας</h1><p>Ο ναός της Αθηνάς όπως πρέπει να ήταν όταν ολοκληρώθηκε, σε πραγματικές διαστάσεις: 69,50 × 30,88 μ. στον στυλοβάτη.</p></header>
+    <section id="info" aria-live="polite"><h2></h2><p></p></section>
+    <form id="controls">
+      <div class="row"><label for="hour">Ώρα της ημέρας</label><output id="hour-out" for="hour"></output><input id="hour" type="range" min="7" max="20" step="0.05" value="10.6"></div>
+      <div class="row"><label for="cut">Τομή</label><output id="cut-out" for="cut"></output><input id="cut" type="range" min="0" max="1" step="0.005" value="0"></div>
+      <div class="row"><label for="apart">Άνοιγμα σε μέρη</label><output id="apart-out" for="apart"></output><input id="apart" type="range" min="0" max="1" step="0.005" value="0"></div>
+      <div class="toggles"><button type="button" id="t-names" aria-pressed="false">Ονόματα</button><button type="button" id="t-paint" aria-pressed="false">Χρώματα</button><button type="button" id="t-person" aria-pressed="false">Άνθρωπος</button></div>
+    </form>
+    <div id="get"><a id="save" href="Parthenon-full.glb" download="Parthenon.glb">Κατέβασε το 3D αρχείο</a><p>Μορφή .glb, 31 MB, για προγράμματα 3D και για το web.</p></div>
+    <details><summary>Πόσο ακριβές είναι</summary>
+      <p><b>Από δημοσιευμένες μετρήσεις:</b> στυλοβάτης, ύψος, διάμετρος και αποστάσεις των κιόνων, ύψος του θριγκού, μέγεθος των αετωμάτων, η καμπύλη των μακριών πλευρών.</p>
+      <p><b>Κατά προσέγγιση:</b> οι κίονες μπροστά και μέσα στον σηκό, το βάθρο και το ύψος του αγάλματος, το πάχος των λίθων.</p>
+      <p><b>Υπόθεση:</b> τα χρώματα, τα ακρωτήρια, η ξύλινη στέγη και οροφή, οι πόρτες, ο φωτισμός με λύχνους.</p>
+      <p>Τα γλυπτά πλάστηκαν από την αρχή για αυτό το μοντέλο. Δεν είναι σάρωση ούτε πιστά αντίγραφα των αρχαίων. Ο βράχος και τα βουνά είναι σκηνικό.</p>
+      <p>Πηγές: <a href="http://www.perseus.tufts.edu/hopper/artifact?name=Athens%2C+Parthenon&amp;object=Building">Perseus</a>, <a href="https://www.theacropolismuseum.gr/en/sculptural-decoration/frieze">Μουσείο Ακρόπολης</a>, <a href="https://www.worldhistory.org/parthenon/">World History</a>, <a href="https://www.worldhistory.org/article/785/athena-parthenos-by-phidias/">World History για το άγαλμα</a>, <a href="https://en.wikipedia.org/wiki/Parthenon">Wikipedia</a>.</p>
+    </details>
+  </div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
